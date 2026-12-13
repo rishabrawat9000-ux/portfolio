@@ -6,19 +6,15 @@ import RotatingText from './RotatingText'
 import FolderFloat from './FolderFloat'
 import TextType from './TextType'
 import MusicTaste from './MusicTaste'
-import ShapeGrid from './ShapeGrid'
+import KineticGrid from './components/ui/kinetic-grid'
 import FlappyModal from './FlappyModal'
 import BlurHighlight from './BlurHighlight'
 import TechText from './TechText'
+import ContactForm from './ContactForm'
+import SocialDock from './SocialDock'
 
 const reveal = { hidden: { opacity: 0, y: 22 }, visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const } } }
 const navItems = [['About', '#about'], ['Projects', '#projects'], ['Skills', '#skills'], ['Contact', '#contact']]
-const socialLinks = [
-  ['Gmail', 'mailto:rishab420rawat@gmail.com'],
-  ['Instagram', 'https://www.instagram.com/rishab_nuos/?hl=en'],
-  ['LinkedIn', 'https://www.linkedin.com/in/rishabrawat9000'],
-  ['GitHub', 'https://github.com/rishabrawat9000-ux'],
-]
 function Arrow() { return <span aria-hidden="true">↗</span> }
 function ScrollAnimations() { useEffect(() => { const targets = document.querySelectorAll<HTMLElement>('.site-shell main > section:not(.hero), .site-shell > footer'); targets.forEach(target => target.classList.add('scroll-reveal')); const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target) } }), { threshold: .12 }); targets.forEach(target => observer.observe(target)); return () => observer.disconnect() }, []); return null }
 function MotionConfig({ children, ...props }: React.ComponentProps<typeof MotionConfigBase>) { return <MotionConfigBase {...props}><ScrollAnimations />{children}</MotionConfigBase> }
@@ -54,7 +50,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className={`site-shell ${darkMode ? 'theme-dark' : ''}`}>
-        <ShapeGrid lineColor="rgba(17,17,17,.12)" hoverColor="#e10600" backgroundColor="transparent" />
+        <KineticGrid globalColor="monochrome" theme={darkMode ? 'dark' : 'light'} />
         <header className="nav-wrap">
           <a href="#top" className="wordmark" aria-label="Rishab Rawat home" style={{ width: '280px', height: '48px', position: 'relative', display: 'flex', alignItems: 'center' }}>
             <TechText text="Rishab Rawat" fontWeight={700} fontSize={38} reveal="letter" dashLength={4} dashGap={2} specks={15} intro="none" introDuration={2} clickKick guides={false} />
@@ -102,8 +98,9 @@ function App() {
             <TextType text={['Artificial Intelligence', 'Generative AI', 'Full-Stack Development', 'Data Science', 'Systems Design', 'Cloud Computing', 'Cybersecurity', 'Open Source']} prefix="> " typingSpeed={50} pauseDuration={1000} deletingSpeed={28} deleteMode="backspace" typeEffect="fade" cursorStyle="bar" textColors={['#e10600']} className="exploring-topics" />
           </section>
           <MusicTaste />
+          <ContactForm />
         </main>
-        <footer id="contact" className="contact"><div className="shell-section"><div className="section-label"><span>06</span> CONTACT / NEXT NODE</div><h2>Let&apos;s build something<br /><em>worth investigating.</em></h2><p>Interested in discussing AI/ML internships, data, or engineering opportunities? My inbox is open.</p><a className="email-link" href="mailto:rishab420rawat@gmail.com">rishab420rawat@gmail.com <Arrow /></a><div className="footer-row"><span>RISHAB.R © 2026</span><div className="social-links">{socialLinks.map(([label, href]) => <a key={label} className={`social-button ${label === 'LinkedIn' ? 'social-button--linkedin' : ''}`} href={href} target="_blank" rel="noreferrer">{label} <Arrow /></a>)}</div></div></div></footer>
+        <footer className="contact contact--minimal"><div className="shell-section"><div className="footer-panel"><SocialDock /><div className="footer-panel__divider" /><div className="footer-panel__meta"><span>Designed &amp; Built by Rishab Rawat</span><span>© 2026 Rishab Rawat. All rights reserved.</span><a href="#top">Back to Top ↑</a></div></div></div></footer>
       </div>
       <FlappyModal isOpen={flappyOpen} onClose={() => setFlappyOpen(false)} />
     </MotionConfig>
