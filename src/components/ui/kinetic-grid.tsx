@@ -23,8 +23,8 @@ type KineticGridProps = {
 }
 
 const CELL_SIZE = 55
-const INFLUENCE_RADIUS = 260
-const MAX_WARP = 24
+const INFLUENCE_RADIUS = 320
+const MAX_WARP = 38
 const DOT_SPACING = 28
 const LERP_SPEED = 0.08
 const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.13 }
@@ -136,8 +136,8 @@ export default function KineticGrid({
             nodeActive: { r: 225, g: 6, b: 0, a: 1 },
             glow: '225,6,0',
             ripple: '225,6,0',
-            lineBase: light ? { r: 17, g: 17, b: 17, a: 0.12 } : LINE_BASE,
-            dot: light ? 'rgba(17,17,17,0.07)' : 'rgba(255,255,255,0.05)',
+            lineBase: light ? { r: 17, g: 17, b: 17, a: 0.24 } : LINE_BASE,
+            dot: light ? 'rgba(17,17,17,0.12)' : 'rgba(255,255,255,0.05)',
           }
         : {
             bg: '#161618',
@@ -152,6 +152,27 @@ export default function KineticGrid({
       ctx.clearRect(0, 0, width, height)
       ctx.fillStyle = palette.bg
       ctx.fillRect(0, 0, width, height)
+
+      if (light && mouse.x >= 0 && mouse.y >= 0) {
+        const halo = ctx.createRadialGradient(
+          mouse.x,
+          mouse.y,
+          0,
+          mouse.x,
+          mouse.y,
+          INFLUENCE_RADIUS,
+        )
+        halo.addColorStop(0, 'rgba(225,6,0,0.16)')
+        halo.addColorStop(0.35, 'rgba(225,6,0,0.08)')
+        halo.addColorStop(1, 'rgba(225,6,0,0)')
+        ctx.fillStyle = halo
+        ctx.fillRect(
+          Math.max(0, mouse.x - INFLUENCE_RADIUS),
+          Math.max(0, mouse.y - INFLUENCE_RADIUS),
+          Math.min(width, INFLUENCE_RADIUS * 2),
+          Math.min(height, INFLUENCE_RADIUS * 2),
+        )
+      }
 
       ctx.fillStyle = palette.dot
       for (let x = DOT_SPACING / 2; x < width; x += DOT_SPACING) {
@@ -198,7 +219,7 @@ export default function KineticGrid({
 
       const drawSegment = (p1: Point, p2: Point, p1Proximity: number, p2Proximity: number) => {
         const average = (p1Proximity + p2Proximity) / 2
-        const t = average * average * (3 - 2 * average)
+        const t = average ** 0.65
         ctx.beginPath()
         ctx.moveTo(p1.x, p1.y)
         ctx.lineTo(p2.x, p2.y)
@@ -223,7 +244,7 @@ export default function KineticGrid({
         for (let col = 0; col < cols; col++) {
           const point = points[row][col]
           const prox = proximity[row][col]
-          const t = prox * prox * (3 - 2 * prox)
+          const t = prox ** 0.65
           const radius = lerpN(NODE_BASE_RADIUS, NODE_ACTIVE_RADIUS, t)
 
           if (t > 0.3) {
@@ -247,7 +268,7 @@ export default function KineticGrid({
           ctx.beginPath()
           ctx.arc(point.x, point.y, radius, 0, Math.PI * 2)
           ctx.fillStyle = lerpColor(
-            light ? { r: 17, g: 17, b: 17, a: 0.25 } : { r: 255, g: 255, b: 255, a: 0.2 },
+            light ? { r: 17, g: 17, b: 17, a: 0.34 } : { r: 255, g: 255, b: 255, a: 0.2 },
             palette.nodeActive,
             t,
           )
@@ -344,6 +365,7 @@ export default function KineticGrid({
       window.removeEventListener('click', onClick)
       document.removeEventListener('mouseleave', onMouseLeave)
       cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
     }
   }, [animateFrame, draw])
 

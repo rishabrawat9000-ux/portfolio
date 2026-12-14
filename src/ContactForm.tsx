@@ -37,6 +37,19 @@ function Arrow() {
   return <span aria-hidden="true">↗</span>
 }
 
+function isFormSubmitResponse(
+  value: unknown,
+): value is { success?: string | boolean, message?: string } {
+  if (typeof value !== 'object' || value === null) return false
+  const response = value as Record<string, unknown>
+  return (
+    (response.success === undefined ||
+      typeof response.success === 'boolean' ||
+      typeof response.success === 'string') &&
+    (response.message === undefined || typeof response.message === 'string')
+  )
+}
+
 export default function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null)
   const [state, setState] = useState<SubmissionState>('idle')
@@ -88,24 +101,44 @@ export default function ContactForm() {
     setState('submitting')
     setNotice('')
     try {
+      const payload = new URLSearchParams({
+        _honey: honeypot,
+        _subject: 'New portfolio contact message',
+        _template: 'table',
+        _replyto: values.email,
+        ...values,
+      })
       const response = await fetch('https://formsubmit.co/ajax/rishab420rawat@gmail.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          _honey: honeypot,
-          _subject: 'New portfolio contact message',
-          _template: 'table',
-          ...values,
-        }),
+        headers: { Accept: 'application/json' },
+        body: payload,
       })
 
-      const result: { success?: string | boolean, message?: string } = await response.json()
+      const responseBody = await response.text()
+      let result: { success?: string | boolean, message?: string }
+      try {
+        const parsed: unknown = JSON.parse(responseBody)
+        if (!isFormSubmitResponse(parsed)) throw new Error('Invalid FormSubmit response')
+        result = parsed
+      } catch {
+        throw new Error(
+          response.ok
+            ? 'FormSubmit returned an unreadable response. Verify that the recipient email has been activated with FormSubmit.'
+            : `FormSubmit returned HTTP ${response.status}. Please try again later.`,
+        )
+      }
       if (!response.ok || (result.success !== true && result.success !== 'true')) throw new Error(result.message || 'Unable to send message')
       setState('success')
       setNotice('Thanks — your message is on its way.')
     } catch (error) {
       setState('error')
-      setNotice(error instanceof Error ? error.message : 'Message could not be sent. Please try again or email me directly.')
+      setNotice(
+        error instanceof TypeError
+          ? 'Could not reach FormSubmit. Check the hosted site’s network/CSP settings, then try again or email me directly.'
+          : error instanceof Error
+            ? error.message
+            : 'Message could not be sent. Please try again or email me directly.',
+      )
     }
   }
 
